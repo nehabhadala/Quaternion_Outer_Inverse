@@ -2,8 +2,6 @@
 
 MATLAB code accompanying *Structure-preserving algorithms for quaternion outer inverses with applications*. The repository includes direct quaternion and complex-representation algorithms, numerical comparisons, color image restoration, and a Lorenz-system example.
 
-To reproduce **Table 7 and Figure 5**, use the four `Modified_*_example.m` scripts listed under [Image restoration](#image-restoration).
-
 ## Requirements
 
 - MATLAB (reported experiments used R2024b)
@@ -14,12 +12,12 @@ Keep the supplied `.m` files together, set their directory as MATLAB's Current F
 
 ## Methods
 
-| Algorithm | Outer inverse | Pseudoinverse | Image results label |
-| --- | --- | --- | --- |
-| 1. QTFM SVD | `QTFM_X_compute` | `QTFM_pinv_compute` | `QTFM_SVD` |
-| 2. Complex SVD | `Complex_X_compute` | `Complex_pinv_compute` | `Complex_SVD` |
-| 3. QTFM full-rank factorization | `QTFM_X2L_compute` | `QTFM_pinv_compute_FR` | `QTFM_FR` |
-| 4. Complex full-rank factorization | `Complex_X2L_compute` | `Complex_pinv_compute_FR` | `Complex_FR` |
+| Algorithm | Outer inverse | Pseudoinverse | 
+| --- | --- | --- | 
+| 1. QTFM SVD | `QTFM_X_compute` | `QTFM_pinv_compute` | 
+| 2. Complex SVD | `Complex_X_compute` | `Complex_pinv_compute` | 
+| 3. QTFM full-rank factorization | `QTFM_X2L_compute` | `QTFM_pinv_compute_FR` | 
+| 4. Complex full-rank factorization | `Complex_X2L_compute` | `Complex_pinv_compute_FR` | 
 
 The SVD constructions use `K = L = M = 0`. QTFM's `pinv` provides the toolbox baseline. The image experiments also include zero-order Tikhonov regularization as an independent deblurring method.
 
@@ -70,17 +68,7 @@ Place the original RGB PNG files in `Input_images/` beside the scripts. Each scr
 | `scenery.png` | 2400 × 2400 | (75, 32) | `Modified_Scenery_example` | `Modified_Scenery_example_Results/` |
 | `elephant.png` | 2482 × 3374 | (34, 73) | `Modified_Elephant_example` | `Modified_Elephant_example_Results/` |
 
-For a first run, try the Ship example in MATLAB.
-
-```matlab
-Modified_Ship_example
-```
-
-The scripts clear workspace variables and close figures. Each creates its output folder beside the script. Rerunning a script replaces files with the same names. Scenery and Elephant require substantially more time and memory than the smaller images.
-
-### Shared observation and Tikhonov baseline
-
-Each script represents the RGB image as a pure quaternion matrix `Xq`. It constructs the blur with `sigma = r = s = 3` and the image-specific dimensions above. All six methods use the same noise-free observation `Bq = Aq*Xq`, including its scalar component. The blurred PNG is a clipped RGB preview only.
+###  Tikhonov baseline
 
 Each script includes a local `tikhonov_operator` function. It minimizes the squared Frobenius data error plus a penalty on the squared Frobenius norm of the reconstruction. The quaternion SVD implementation uses
 
@@ -91,47 +79,6 @@ inverse coefficient for singular value d = d / (d^2 + lambda)
 ```
 
 The same relative penalty is used for all four images. Tikhonov regularization has no hard singular-value cutoff.
-
-### Reproduce Table 7
-
-For each image, read `<Image>_results.csv` for the four performance measures and `<Image>_results.txt` for ranks, pivot counts, cutoffs, regularization parameters, and any failures. For example, the Ship files are `Ship_results.csv` and `Ship_results.txt`.
-
-| Measure | Computation |
-| --- | --- |
-| Elapsed time (s) | One timed run per method in fixed order, without warm-up. Includes constructing the restoration operator and multiplying it by the observation. |
-| PSNR (dB) | Pooled RGB mean squared error after clipping to [0, 1], with peak value 1. |
-| SSIM | Mean of the three channel-wise SSIM values after clipping, with dynamic range 1. |
-| RR | Frobenius norm of the RGB reconstruction error divided by that of the original RGB image, before clipping. |
-
-The timed Tikhonov computation includes a fresh quaternion SVD. Input generation, external rank diagnostics, cutoff and parameter preparation, metric evaluation, and file output are excluded. Timings depend on the hardware and MATLAB environment.
-
-The following counts were obtained in the reported experiments. For the Table 7 Rank/pivots column, use the corresponding diagnostic below. A dash applies to Tikhonov.
-
-| Image | Algorithms 1 and 2, rank(W) | Algorithm 3, accepted pivots | Algorithm 4, accepted pivots | QTFM pinv, rank(A) |
-| --- | ---: | ---: | ---: | ---: |
-| Parrot | 477 | 480 | 480 | 480 |
-| Ship | 477 | 480 | 480 | 480 |
-| Scenery | 2173 | 2175 | 2175 | 2175 |
-| Elephant | 2409 | 2414 | 2414 | 2414 |
-
-The `<Image>_results.mat` files contain the numerical results, full observation components, raw and clipped RGB reconstructions, and method status. Parrot, Scenery, and Elephant also write `<Image>_progress.csv` after each method.
-
-### Reproduce Figure 5
-
-Use the individual PNGs in each results folder. The rows are Parrot, Ship, Scenery, and Elephant. Replace `<Image>` with the corresponding name, preserving capitalization.
-
-| Column | Panel | Filename |
-| --- | --- | --- |
-| 1 | Original | `<Image>_original.png` |
-| 2 | Blurred RGB preview | `<Image>_blur.png` |
-| 3 | Algorithm 1 | `<Image>_QSVD.png` |
-| 4 | Algorithm 2 | `<Image>_CSVD.png` |
-| 5 | Algorithm 3 | `<Image>_QFR.png` |
-| 6 | Algorithm 4 | `<Image>_CFR.png` |
-| 7 | QTFM pinv | `<Image>_pinv.png` |
-| 8 | Tikhonov | `<Image>_Tikhonov.png` |
-
-Each script also saves `<Image>_comparison.png` as a combined preview.
 
 ## Lorenz example
 
